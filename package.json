@@ -100,7 +100,7 @@
     "@signmax/config": "4.0.1",
     "@types/cookie-parser": "1.4.10",
     "@types/express": "5.0.6",
-    "@types/node": "26.6.6",
+    "@types/node": "26.6.11",
     "@vitest/coverage-v8": "5.1.0",
     "eslint": "10.14.0",
     "msw": "3.0.5",
