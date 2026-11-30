@@ -1,46 +1,4 @@
 {
   $schema: "https://docs.renovatebot.com/renovate-schema.json",
-
-  // Layer 1 (mechanical) config. Renovate detects pins, opens bump PRs and refreshes the lockfile; it knows nothing
-  // about how we use any of it. The layer that decides what actually merges is the per-PR impact brief in
-  // docs/upgrades/ (RUNBOOK.md → the gate, INTERACTIONS.md → this repo's landmines).
-  extends: [
-    "config:best-practices",
-    "config:js-lib",
-    ":semanticCommits",
-    ":semanticCommitTypeAll(chore)",
-    ":label(dependencies)",
-    ":timezone(Europe/Tallinn)",
-    "schedule:weekly",
-    ":approveMajorUpdates",
-  ],
-
-  packageRules: [
-    // --- First-party packages: our own releases, no settle time ---
-    // The inherited 3-day npm settle (security:minimumReleaseAgeNpm) exists so third-party releases can be scrutinised
-    // before we pull them. Our own packages ship from reviewed sibling repos and exist to be validated here the day
-    // they are cut, so the window buys nothing. pnpm-workspace.yaml carries the matching resolution-time exemption —
-    // both layers are needed, since the settle Renovate applies does not govern lockfile maintenance (§7).
-    {
-      matchPackageNames: ["@signmax/**", "@skyltmax/**"],
-      minimumReleaseAge: null,
-      addLabels: ["first-party"],
-    },
-
-    // --- Harbor images: built in skyltmax/infra, tracked here ---
-    // The devcontainer image is the only harbor pin in this repo, and it dropped the `rails-<upstream>` stack prefix at
-    // image 32 — a tag is now the bare build counter (devcontainer:35), which docker versioning cannot order. Regex
-    // versioning maps the counter to `patch`, so 35 -> 36 is an ordinary update. `patch`, NOT `major`: regex versioning
-    // requires at least one of major/minor/patch, and a `major` change would push every image rebuild behind
-    // :approveMajorUpdates' dashboard gate instead of the weekly batch. Cost of a bare-integer pattern: any all-digit
-    // tag on this repo (a date stamp, say) parses as a counter and would be proposed as an update. A wrong match shows
-    // "no update" while new images keep publishing. The CHANGELOG_DISPLAYED_<N> marker in .devcontainer/boot.sh still
-    // needs a manual commit on the PR (§2).
-    {
-      matchPackageNames: ["harbor.signmax.cloud/library/devcontainer"],
-      groupName: "harbor images",
-      addLabels: ["cross-repo/infra"],
-      versioning: "regex:^(?<patch>\\d+)$",
-    },
-  ],
+  extends: ["local>skyltmax/renovate-config", ":pinOnlyDevDependencies"],
 }
