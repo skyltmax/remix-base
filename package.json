@@ -127,7 +127,7 @@
     "pino": "^10.4.0",
     "pino-http": "^11.0.0",
     "pino-pretty": "^13.2.0",
-    "set-cookie-parser": "^3.2.2"
+    "set-cookie-parser": "^4.0.0"
   },
   "peerDependencies": {
     "@prometheus-io/client": "^0.16.1",

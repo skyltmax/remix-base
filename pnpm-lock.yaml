@@ -236,8 +236,8 @@ importers:
         specifier: ^8.5.1
         version: 8.5.2(react@19.3.1)
       set-cookie-parser:
-        specifier: ^3.2.2
-        version: 3.2.3
+        specifier: ^4.0.0
+        version: 4.0.0
     devDependencies:
       '@prometheus-io/client':
         specifier: 0.16.1
@@ -2630,6 +2630,9 @@ packages:
 
   set-cookie-parser@3.2.3:
     resolution: {integrity: sha512-bDO7NdAkLprNt3BNl3LAh0oVnOS5+WspzxOxiboo7vRIyTqj2pvFmNWYEFynSGQgpJ+7yG/9nc/aSG20UDBUpg==}
+
+  set-cookie-parser@4.0.0:
+    resolution: {integrity: sha512-B7qK2v4dYyZCwpvJceZHlx6b40AFv6LvNq8btHNERdMrBArAOiwnD5s9gGrKctQiSNpp/D8v8OJpaEBtoSjLMA==}
 
   setprototypeof@1.2.0:
     resolution: {integrity: sha512-E5LDX7Wrp85Kil5bhZv46j8jOeboKq5JMmYM3gVGdGH8xFpPWXUMsNrlODCrkoxMEeNi/XZIwuRvY4XNwYMJpw==}
@@ -5343,6 +5346,8 @@ snapshots:
       - supports-color
 
   set-cookie-parser@3.2.3: {}
+
+  set-cookie-parser@4.0.0: {}
 
   setprototypeof@1.2.0: {}
 
