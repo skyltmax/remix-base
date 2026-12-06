@@ -1,6 +1,6 @@
 services:
   app:
-    image: harbor.signmax.cloud/library/devcontainer:39@sha256:e5f40a38507959cb55be93ba72ccd7c69c86d715fb68d90aa8c4e17b87f0c645
+    image: harbor.signmax.cloud/library/devcontainer:41@sha256:2608db2c9b1f5efed09e8f2044650a3ab1153031d103ac114e861dcae77a5d0e
     volumes:
       - ..:/workspaces/remix-base:cached
     shm_size: "1gb"
