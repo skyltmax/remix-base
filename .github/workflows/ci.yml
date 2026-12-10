@@ -86,4 +86,4 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
       - name: Check formatting
-        run: pnpm exec prettier . --check
+        run: pnpm format:check

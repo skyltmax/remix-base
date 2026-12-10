@@ -1,6 +1,5 @@
 allowBuilds:
   '@sentry/node-cpu-profiler': true
-  unrs-resolver: true
 
 # Supply-chain settle, enforced where RESOLUTION happens (3 days, matching the npm settle Renovate applies through
 # config:best-practices). Renovate's own minimumReleaseAge does not govern lockfile maintenance — that PR is produced by

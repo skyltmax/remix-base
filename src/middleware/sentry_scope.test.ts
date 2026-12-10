@@ -179,7 +179,7 @@ describe("sentryScopeMiddleware", () => {
 
     await sentryScopeMiddleware(req as Request, res as Response, next)
 
-    const params = JSON.parse((mockSetAttributes.mock.calls[0]?.[0] as Record<string, string>)["http.req.params"]!)
+    const params = JSON.parse((mockSetAttributes.mock.calls[0]![0] as Record<string, string>)["http.req.params"]!)
     expect(params.username).toBe("alice")
     expect(params.password).toBe("[FILTERED]")
     expect(params.token).toBe("[FILTERED]")
@@ -191,7 +191,7 @@ describe("sentryScopeMiddleware", () => {
 
     await sentryScopeMiddleware(req as Request, res as Response, next)
 
-    const params = JSON.parse((mockSetAttributes.mock.calls[0]?.[0] as Record<string, string>)["http.req.params"]!)
+    const params = JSON.parse((mockSetAttributes.mock.calls[0]![0] as Record<string, string>)["http.req.params"]!)
     expect(params.data).toContain("[truncated]")
     expect(params.data.length).toBeLessThan(longValue.length)
   })

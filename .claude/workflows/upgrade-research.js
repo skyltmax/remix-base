@@ -151,8 +151,8 @@ const briefs = (
           upgrade — breaking for the package even if our code is untouched); optionalDependencies =
           feature-gated (growthbook/eventsource). Cite the path you checked.
        3. Cross-ref docs/upgrades/INTERACTIONS.md — list any entry this triggers + its manual step
-          (growthbook bumps ALWAYS trigger §3; peer changes §1; image PRs §2; anything eslint/prettier/
-          typescript/@signmax/config §5; lockfile-maintenance and pnpm-version PRs §7).
+          (growthbook bumps ALWAYS trigger §3; peer changes §1; image PRs §2; anything oxlint/oxfmt/
+          tsrs/typescript/@signmax/config §5; lockfile-maintenance and pnpm-version PRs §7).
        4. Verdict: breakingForUs (default true if genuinely unsure), requiredChanges, confidence.`,
             { label: `dep:${d.name}`, phase: "Research", schema: DEP_VERDICT_SCHEMA }
           )
