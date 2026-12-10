@@ -97,7 +97,7 @@
   ],
   "devDependencies": {
     "@prometheus-io/client": "0.16.1",
-    "@signmax/config": "5.0.0-rc.2",
+    "@signmax/config": "5.0.0",
     "@types/cookie-parser": "1.4.10",
     "@types/express": "5.0.6",
     "@types/node": "26.6.11",
