@@ -112,26 +112,21 @@ Three v11 behaviours are not caught by `tsc` and shape this code:
 
 ## 5. @signmax/config owns lint, format and the TypeScript config — and its peer range is wider than what it tests
 
-`@signmax/config` keeps the whole ESLint/Prettier plugin roster in its own `dependencies`; this repo declares only the
-three CLIs it lists as peers: as of 4.0.0, `eslint ^10.0.0`, `prettier ^3.9.10`, `typescript >=5.9 <7.0`. A config bump
-therefore changes lint rules and formatting for the whole repo at once — run `pnpm validate`, and expect the
-`format-check` CI job to fail until the reformat is committed on the PR.
+Lint is oxlint (`oxlint.config.ts`, `pnpm lint` = `oxlint --max-warnings 0`), format is oxfmt (`oxfmt.config.ts`), and
+the TypeScript config is `@signmax/config/typescript`. `@signmax/config` keeps the rule set, its JS plugins and the
+oxfmt options in its own package; this repo declares only the three CLIs it lists as peers: as of 5.0.0,
+`oxlint ^1.97.0`, `oxfmt ^0.82.0`, `tsrs >=7.1.0-rc.1 <7.2.0` (the TypeScript 7.1 compiler oxlint's type-aware rules run
+on). `typescript` is not a peer: the config supports 7.1 and holds a private TypeScript 6 for its `@eslint-react`
+plugin, so our `typescript` devDependency is ours to keep on 7.1. A config bump changes lint rules and formatting for
+the whole repo at once — run `pnpm validate`. Formatting is no longer an ESLint rule, so `pnpm lint` says nothing about
+it: the `format-check` job (`pnpm format:check`) is the only gate, and it fails until the reformat is committed on the
+PR.
 
-The 2.0 upgrade is the cautionary tale for CLI bumps, and all three cases were "in range, still wrong":
-
-- `prettier` 3.6.2 satisfied `^3.6.0` but the `prettier-plugin-tailwindcss` 0.8.1 the config pins crashed on it
-  (`TypeError: a.startsWith is not a function`); the fix was moving to the 3.9.6 the config repo tests against.
-- `eslint` 9.39.1 satisfied `^9.30.0` but the config's own `@eslint/js` 10 pin declares `eslint ^10`, so pnpm reported
-  an unmet peer; we moved to eslint 10. `eslint-plugin-react` and `eslint-plugin-jsx-a11y` declared peers that stopped
-  at eslint 9, so pnpm warned until the config replaced them with `@eslint-react/eslint-plugin` (3.x) and
-  `eslint-plugin-jsx-a11y-x` (4.0); the install is now free of peer warnings.
-- a newer `@vitest/eslint-plugin` enabled `vitest/no-conditional-expect`, which failed the build on three existing
-  `try/catch` assertions in `src/api/client.test.ts`.
-
-So: treat the config's peer ranges as necessary, not sufficient — the version the config repo pins for itself is the one
-it actually verifies. Note also that `typescript >=5.9 <7.0` caps us: Renovate will happily offer a `typescript` 7 PR
-(it reads our devDependency, not the config's peer), and merging it would break the config's peer contract. A TypeScript
-major waits for a `@signmax/config` release that widens the cap.
+Treat the config's peer ranges as necessary, not sufficient — the version the config repo pins for itself is the one it
+actually verifies. A config major also brings rule findings no range check predicts: the 5.0 switch to oxlint flagged
+`no-unsafe-optional-chaining` on `mock.calls[0]?.[0] as …` in `src/middleware/sentry_scope.test.ts`, because oxlint
+looks through `as` casts and ESLint did not. Existing `eslint-disable` comments, including `@typescript-eslint/`
+prefixes, keep working under oxlint.
 
 ## 6. Merging ≠ releasing
 
@@ -172,15 +167,14 @@ temporary `minimumReleaseAgeExclude` entry rather than lowering the global cutof
 ## 8. pnpm build-script allowlist
 
 `pnpm-workspace.yaml` carries `allowBuilds` — the allowlist of packages whose install scripts may run; pnpm fails the
-install otherwise. Current entries: `@sentry/node-cpu-profiler` and `unrs-resolver`, the only packages in the tree with
-install scripts (Sentry 11 renamed the profiler and dropped `@sentry/cli`, msw 3 dropped its postinstall, and esbuild is
-no longer in the tree). A bump that introduces or renames a build-script dependency must update the allowlist in the
-same PR.
+install otherwise. Current entry: `@sentry/node-cpu-profiler`, the only package in the tree with install scripts (Sentry
+11 renamed the profiler and dropped `@sentry/cli`, msw 3 dropped its postinstall, esbuild is no longer in the tree, and
+`unrs-resolver` left with `@signmax/config` 4's `eslint-plugin-import-x`). A bump that introduces or renames a
+build-script dependency must update the allowlist in the same PR — including one that arrives transitively through
+`@signmax/config`, which never shows in our `package.json`.
 
-Two traps: `unrs-resolver` arrives transitively through `@signmax/config`'s `eslint-plugin-import-x`, so it is not
-visible in our `package.json` at all; and pnpm 11 **removed** `onlyBuiltDependencies` (plus `onlyBuiltDependenciesFile`,
-`neverBuiltDependencies`, `ignoredBuiltDependencies`) — a leftover block of that name is silently inert, not a second
-allowlist.
+Trap: pnpm 11 **removed** `onlyBuiltDependencies` (plus `onlyBuiltDependenciesFile`, `neverBuiltDependencies`,
+`ignoredBuiltDependencies`) — a leftover block of that name is silently inert, not a second allowlist.
 
 ## 9. CI toolchain versions in `with:` blocks are tracked
 

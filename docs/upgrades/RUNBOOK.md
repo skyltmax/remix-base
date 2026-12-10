@@ -43,8 +43,9 @@ npx --yes --package renovate renovate-config-validator
 ```
 
 The green floor before a human merges anything is `ci.yml`'s four jobs: `lint`, `typecheck`, `test`, `format-check`.
-`format-check` matters more than it looks: a `@signmax/config` or `prettier` bump that changes formatting fails CI until
-the reformat is committed on the PR (INTERACTIONS §5).
+`format-check` (`pnpm format:check`, oxfmt) matters more than it looks: it is the only formatting gate, and a
+`@signmax/config` or `oxfmt` bump that changes formatting fails CI until the reformat is committed on the PR
+(INTERACTIONS §5).
 
 Expected one-time first-run PRs from this config — the branch names below are what a `--dry-run=lookup` produced against
 this tree, minus the github-actions and harbor lookups a local run cannot perform:

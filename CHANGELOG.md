@@ -1,5 +1,12 @@
 # Change Log
 
+### Unreleased
+
+- chore(deps): Upgrade `@signmax/config` to 5.0.0: oxlint and oxfmt replace ESLint and Prettier, and TypeScript moves
+  from 6.0.3 to 7.1 (`7.1.1-rc`). Development-only: the published `.d.ts` files are unchanged, and the only change in
+  the emitted JS is that empty named-import lists are dropped (`import express, {} from "express"` →
+  `import express from "express"`).
+
 ### [2.0.0] - Unreleased
 
 Breaking release; see the [2.0.0 upgrade guide](docs/migrations/2.0.0.md). Includes the never-published 1.1.0.
