@@ -2,6 +2,8 @@
 
 ### Unreleased
 
+### [2.1.0] - 2026-12-19
+
 - feat: `serveApp` takes `shutdownTimeout`, how long a SIGTERM, SIGINT or crash waits for open requests before the
   process exits with code 1 (default 10000 ms, as before).
 - fix: With both `serveApp` and `startMetrics` running, a SIGTERM exited the process as soon as the metrics server had
