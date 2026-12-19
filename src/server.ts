@@ -1,8 +1,5 @@
 import type { Server } from "node:http"
 import { createRequestHandler, type GetLoadContextFunction } from "@react-router/express"
-import * as Sentry from "@sentry/react-router"
-import chalk from "chalk"
-import closeWithGrace from "close-with-grace"
 import compression, { type CompressionOptions } from "compression"
 import cookieParser from "cookie-parser"
 import express, { type Express, type RequestHandler } from "express"
@@ -13,6 +10,7 @@ import { cspMiddleware } from "./middleware/csp.js"
 import { endingSlashMiddleware } from "./middleware/ending_slash.js"
 import { helmetMiddleware } from "./middleware/helmet.js"
 import { sentryScopeMiddleware } from "./middleware/sentry_scope.js"
+import { onShutdown, setShutdownTimeout } from "./shutdown.js"
 
 export interface ServeAppOptions {
   devServer?: RequestHandler
@@ -31,6 +29,9 @@ export interface ServeAppOptions {
   /** Compress responses with the `compression` middleware. Default `false`; pass `true`, or an options object to tune
    *  it, when no proxy in front compresses. */
   compression?: boolean | CompressionOptions
+  /** How long a SIGTERM, SIGINT or crash waits for open requests before the process exits with code 1, in
+   *  milliseconds. Default 10000. Covers every server remix-base started, `startMetrics` included. */
+  shutdownTimeout?: number
 }
 
 const DEFAULT_TRUST_PROXY = ["loopback", "linklocal", "uniquelocal"]
@@ -56,8 +57,13 @@ export async function serveApp(
     assetsDir,
     trustProxy = [...DEFAULT_TRUST_PROXY],
     compression: compressionOption = false,
+    shutdownTimeout,
   }: ServeAppOptions
 ): Promise<ServeAppHandle> {
+  if (shutdownTimeout !== undefined) {
+    setShutdownTimeout(shutdownTimeout)
+  }
+
   const app = express()
 
   if (trustProxy !== false) {
@@ -130,16 +136,7 @@ export async function serveApp(
     })
   }
 
-  closeWithGrace(async ({ err }) => {
-    await closeServer()
-    if (err) {
-      console.error(chalk.red(err))
-      console.error(chalk.red(err.stack))
-
-      Sentry.captureException(err)
-      await Sentry.flush(500)
-    }
-  })
+  onShutdown(closeServer)
 
   return {
     app,

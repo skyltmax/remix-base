@@ -2,6 +2,12 @@
 
 ### Unreleased
 
+- feat: `serveApp` takes `shutdownTimeout`, how long a SIGTERM, SIGINT or crash waits for open requests before the
+  process exits with code 1 (default 10000 ms, as before).
+- fix: With both `serveApp` and `startMetrics` running, a SIGTERM exited the process as soon as the metrics server had
+  closed, cutting off the app server's open requests: each registered its own `close-with-grace` handler, and whichever
+  finished first called `process.exit(0)`. One handler now closes the app servers, then the metrics server, then exits.
+
 ### [2.0.1] - 2026-12-10
 
 - chore(deps): Upgrade `@signmax/config` to 5.0.0: oxlint and oxfmt replace ESLint and Prettier, and TypeScript moves

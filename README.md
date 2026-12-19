@@ -86,6 +86,16 @@ access log line; a handler that calls `next()` falls through to the regular stac
 `req.ip` and `req.protocol` come from `X-Forwarded-*` when the TCP peer is a private-network proxy such as an in-cluster
 Envoy. Pass `false` to ignore those headers.
 
+On SIGTERM, SIGINT, an uncaught exception or an unhandled rejection, the servers `serveApp` and `startMetrics` started
+stop taking new connections and wait for open requests; the metrics server closes last, so it keeps answering scrapes
+during the drain. The process exits with code 0 once they are closed, or with code 1 after `shutdownTimeout`
+milliseconds (default 10000) or after an error. Set it to the longest request the app should finish, and keep the pod's
+`terminationGracePeriodSeconds` above it:
+
+```typescript
+await serveApp(build, { shutdownTimeout: 60_000 })
+```
+
 In development, pass a Vite dev server (`devServer: viteServer.middlewares`) and call `startMetrics()` when you want a
 Prometheus endpoint.
 

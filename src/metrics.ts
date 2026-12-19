@@ -6,12 +6,10 @@ import {
   type Registry as PromRegistry,
   type RegistryContentType,
 } from "@prometheus-io/client"
-import * as Sentry from "@sentry/react-router"
-import chalk from "chalk"
-import closeWithGrace from "close-with-grace"
 import express, { type Express } from "express"
 import getPort from "get-port"
 import logger, { expressLogger } from "./logger.js"
+import { onShutdown } from "./shutdown.js"
 
 export interface MetricsServerHandle {
   stop: () => Promise<void>
@@ -82,16 +80,7 @@ export const startMetrics = async ({
     })
   }
 
-  closeWithGrace(async ({ err }) => {
-    await closeServer()
-    if (err) {
-      console.error(chalk.red(err))
-      console.error(chalk.red(err.stack))
-
-      Sentry.captureException(err)
-      await Sentry.flush(500)
-    }
-  })
+  onShutdown(closeServer, { last: true })
 
   return {
     stop: closeServer,
